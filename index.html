@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
     <title>Snake.io Mobile</title>
     <style>
         * {
@@ -34,8 +34,8 @@
         h1 {
             color: #e94560;
             text-shadow: 0 0 20px #e94560, 0 0 40px #e94560;
-            margin: 10px 0;
-            font-size: 2em;
+            margin: 5px 0;
+            font-size: 1.5em;
             animation: pulse 2s ease-in-out infinite;
         }
 
@@ -46,29 +46,43 @@
 
         #gameContainer {
             position: relative;
-            border-radius: 20px;
-            box-shadow: 0 0 50px rgba(233, 69, 96, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
             overflow: hidden;
             max-width: 100%;
-            max-height: 70vh;
+            max-height: 75vh;
         }
 
         #gameCanvas {
             display: block;
             background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
             border: 3px solid #e94560;
-            border-radius: 20px;
+            border-radius: 15px;
             max-width: 100vw;
-            max-height: 70vh;
+            max-height: 75vh;
+        }
+
+        /* Minimap no TOPO */
+        #minimap {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background: rgba(0,0,0,0.85);
+            border: 2px solid #e94560;
+            border-radius: 50%; /* Redondo */
+            z-index: 20;
         }
 
         /* Controles Mobile */
         #mobileControls {
             position: fixed;
-            bottom: 20px;
+            bottom: 10px;
             left: 0;
             width: 100%;
-            height: 200px;
+            height: 180px;
             display: none;
             pointer-events: none;
             z-index: 100;
@@ -81,17 +95,17 @@
         /* Analógico */
         #joystickZone {
             position: absolute;
-            left: 30px;
-            bottom: 20px;
-            width: 150px;
-            height: 150px;
+            left: 20px;
+            bottom: 10px;
+            width: 140px;
+            height: 140px;
             pointer-events: auto;
         }
 
         #joystickBase {
             position: absolute;
-            width: 120px;
-            height: 120px;
+            width: 110px;
+            height: 110px;
             background: rgba(255, 255, 255, 0.1);
             border: 3px solid rgba(233, 69, 96, 0.5);
             border-radius: 50%;
@@ -101,23 +115,23 @@
 
         #joystickStick {
             position: absolute;
-            width: 50px;
-            height: 50px;
+            width: 45px;
+            height: 45px;
             background: linear-gradient(45deg, #e94560, #ff6b6b);
             border-radius: 50%;
-            top: 50px;
-            left: 50px;
+            top: 47px;
+            left: 47px;
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.8);
-            transition: transform 0.1s;
+            transition: transform 0.05s;
         }
 
         /* Botão de Boost */
         #boostButton {
             position: absolute;
-            right: 40px;
-            bottom: 50px;
-            width: 100px;
-            height: 100px;
+            right: 30px;
+            bottom: 40px;
+            width: 90px;
+            height: 90px;
             background: linear-gradient(45deg, #ff6b6b, #ff0000);
             border-radius: 50%;
             border: 4px solid rgba(255, 255, 255, 0.3);
@@ -125,36 +139,36 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 12px;
             color: white;
             pointer-events: auto;
-            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
             transition: transform 0.1s, box-shadow 0.1s;
         }
 
         #boostButton:active {
             transform: scale(0.9);
-            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+            box-shadow: 0 0 35px rgba(255, 0, 0, 0.8);
         }
 
         #boostButton.active {
             background: linear-gradient(45deg, #00ff88, #00cc6a);
-            box-shadow: 0 0 40px rgba(0, 255, 136, 0.8);
+            box-shadow: 0 0 35px rgba(0, 255, 136, 0.8);
         }
 
         /* Aviso de Limite do Mapa */
         #boundaryWarning {
             position: absolute;
-            top: 50%;
+            top: 120px;
             left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(255, 0, 0, 0.2);
-            border: 2px solid rgba(255, 0, 0, 0.5);
+            transform: translateX(-50%);
+            background: rgba(255, 0, 0, 0.3);
+            border: 2px solid rgba(255, 0, 0, 0.6);
             color: #ff6b6b;
-            padding: 10px 20px;
+            padding: 8px 16px;
             border-radius: 20px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 12px;
             opacity: 0;
             transition: opacity 0.3s;
             pointer-events: none;
@@ -165,133 +179,113 @@
             opacity: 1;
         }
 
-        /* Indicadores de direção do limite */
-        .boundary-indicator {
-            position: absolute;
-            width: 50px;
-            height: 50px;
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-            z-index: 40;
-        }
-
-        .boundary-indicator.show {
-            opacity: 0.7;
-        }
-
-        #boundaryTop { top: 80px; left: 50%; transform: translateX(-50%); }
-        #boundaryBottom { bottom: 220px; left: 50%; transform: translateX(-50%) rotate(180deg); }
-        #boundaryLeft { left: 20px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
-        #boundaryRight { right: 20px; top: 50%; transform: translateY(-50%) rotate(90deg); }
-
-        .boundary-arrow {
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-bottom: 25px solid #ff6b6b;
-            filter: drop-shadow(0 0 10px #ff0000);
-        }
-
+        /* UI */
         #ui {
             position: absolute;
-            top: 15px;
-            left: 15px;
+            top: 10px;
+            left: 10px;
             color: #fff;
-            font-size: 16px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            font-size: 14px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
             z-index: 10;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #e94560;
         }
 
         #score {
             color: #00ff88;
             font-weight: bold;
-            font-size: 20px;
+            font-size: 18px;
         }
 
         #leaderboard {
             position: absolute;
-            top: 15px;
-            right: 15px;
+            top: 10px;
+            right: 10px;
             background: rgba(0,0,0,0.7);
-            padding: 10px;
+            padding: 8px;
             border-radius: 10px;
             color: #fff;
-            min-width: 120px;
-            border: 2px solid #e94560;
-            font-size: 12px;
-            max-height: 150px;
+            min-width: 100px;
+            border: 1px solid #e94560;
+            font-size: 11px;
+            max-height: 120px;
             overflow-y: auto;
+            z-index: 10;
         }
 
         #leaderboard h3 {
             color: #e94560;
             margin-bottom: 5px;
             text-align: center;
-            font-size: 14px;
+            font-size: 12px;
         }
 
         .player-score {
             display: flex;
             justify-content: space-between;
-            margin: 3px 0;
-            font-size: 11px;
+            margin: 2px 0;
+            font-size: 10px;
         }
 
-        #menu {
+        /* Menus */
+        #menu, #gameOver {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
             background: rgba(0,0,0,0.95);
-            padding: 30px;
+            padding: 25px;
             border-radius: 20px;
             border: 3px solid #e94560;
-            box-shadow: 0 0 50px rgba(233, 69, 96, 0.5);
+            box-shadow: 0 0 40px rgba(233, 69, 96, 0.5);
             z-index: 1000;
             max-width: 90vw;
+            max-height: 80vh;
+            overflow-y: auto;
         }
 
         #menu h2 {
             color: #e94560;
             margin-bottom: 15px;
-            font-size: 1.8em;
+            font-size: 1.5em;
         }
 
         #menu p {
             color: #fff;
-            margin: 8px 0;
-            font-size: 14px;
+            margin: 5px 0;
+            font-size: 13px;
         }
 
         button {
             background: linear-gradient(45deg, #e94560, #ff6b6b);
             color: white;
             border: none;
-            padding: 12px 30px;
-            font-size: 18px;
-            border-radius: 30px;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
             cursor: pointer;
             margin-top: 15px;
             transition: all 0.3s;
             text-transform: uppercase;
             font-weight: bold;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             touch-action: manipulation;
         }
 
         button:hover, button:active {
             transform: scale(1.05);
-            box-shadow: 0 0 30px #e94560;
+            box-shadow: 0 0 25px #e94560;
         }
 
         #controls {
             margin-top: 15px;
             color: #888;
-            font-size: 12px;
-            line-height: 1.5;
+            font-size: 11px;
+            line-height: 1.4;
         }
 
         .hidden {
@@ -299,23 +293,12 @@
         }
 
         #gameOver {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            background: rgba(0,0,0,0.95);
-            padding: 30px;
-            border-radius: 20px;
-            border: 3px solid #ff0000;
-            z-index: 1000;
             display: none;
-            max-width: 90vw;
         }
 
         #gameOver h2 {
             color: #ff0000;
-            font-size: 2.5em;
+            font-size: 2em;
             margin-bottom: 15px;
             animation: shake 0.5s ease-in-out;
         }
@@ -328,19 +311,14 @@
 
         .final-score {
             color: #00ff88;
-            font-size: 20px;
-            margin: 15px 0;
+            font-size: 18px;
+            margin: 10px 0;
         }
 
-        #minimap {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            width: 120px;
-            height: 120px;
-            background: rgba(0,0,0,0.8);
-            border: 2px solid #e94560;
-            border-radius: 10px;
+        #deathReason {
+            color: #ff6b6b;
+            margin: 8px 0;
+            font-size: 12px;
         }
 
         /* Detectar mobile */
@@ -352,22 +330,39 @@
                 display: none;
             }
         }
+
+        /* Orientação landscape forçada */
+        @media screen and (orientation: portrait) {
+            body::before {
+                content: "🔄 Gire o celular para jogar";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: #1a1a2e;
+                color: #e94560;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 24px;
+                font-weight: bold;
+                z-index: 9999;
+            }
+        }
     </style>
 </head>
 <body>
     <h1>🐍 SNAKE.IO</h1>
     
     <div id="gameContainer">
-        <canvas id="gameCanvas" width="1000" height="600"></canvas>
+        <canvas id="gameCanvas" width="1200" height="600"></canvas>
+        
+        <!-- Minimap no TOPO (redondo) -->
+        <canvas id="minimap" width="100" height="100"></canvas>
         
         <!-- Aviso de limite -->
         <div id="boundaryWarning">⚠️ PERIGO: Limite do mapa!</div>
-        
-        <!-- Indicadores de direção -->
-        <div id="boundaryTop" class="boundary-indicator"><div class="boundary-arrow"></div></div>
-        <div id="boundaryBottom" class="boundary-indicator"><div class="boundary-arrow"></div></div>
-        <div id="boundaryLeft" class="boundary-indicator"><div class="boundary-arrow"></div></div>
-        <div id="boundaryRight" class="boundary-indicator"><div class="boundary-arrow"></div></div>
         
         <div id="ui">
             <div>Tamanho: <span id="score">10</span></div>
@@ -379,13 +374,11 @@
             <div id="rankingList"></div>
         </div>
 
-        <canvas id="minimap" width="120" height="120"></canvas>
-
         <div id="menu">
             <h2>🐍 Snake.io</h2>
             <p>Coma comida para crescer!</p>
             <p>Evite bater em outras cobras!</p>
-            <p>Não toque nos limites vermelhos!</p>
+            <p>Não saia do círculo vermelho!</p>
             <button onclick="startGame()">Jogar Agora</button>
             <div id="controls">
                 Desktop: WASD/Setas + Mouse<br>
@@ -397,7 +390,7 @@
             <h2>💀 GAME OVER</h2>
             <div class="final-score">Tamanho: <span id="finalSize">0</span></div>
             <div class="final-score">Ranking: #<span id="finalRank">1</span></div>
-            <div id="deathReason" style="color: #ff6b6b; margin: 10px 0; font-size: 14px;"></div>
+            <div id="deathReason"></div>
             <button onclick="restartGame()">Jogar Novamente</button>
         </div>
     </div>
@@ -417,33 +410,45 @@
         const minimap = document.getElementById('minimap');
         const miniCtx = minimap.getContext('2d');
 
-        // Ajustar tamanho do canvas para mobile
+        // Ajustar tamanho do canvas para tela cheia
         function resizeCanvas() {
-            const maxWidth = window.innerWidth - 20;
-            const maxHeight = window.innerHeight * 0.7;
-            const aspect = 1000 / 600;
+            const isLandscape = window.innerWidth > window.innerHeight;
+            const maxWidth = window.innerWidth - 10;
+            const maxHeight = window.innerHeight * 0.78;
             
-            let newWidth = maxWidth;
-            let newHeight = newWidth / aspect;
-            
-            if (newHeight > maxHeight) {
-                newHeight = maxHeight;
-                newWidth = newHeight * aspect;
+            if (isLandscape) {
+                // Landscape: usar proporção 2:1
+                let newWidth = maxWidth;
+                let newHeight = newWidth / 2;
+                
+                if (newHeight > maxHeight) {
+                    newHeight = maxHeight;
+                    newWidth = newHeight * 2;
+                }
+                
+                canvas.style.width = newWidth + 'px';
+                canvas.style.height = newHeight + 'px';
+            } else {
+                // Portrait: mensagem de rotação
+                canvas.style.width = '0px';
+                canvas.style.height = '0px';
             }
-            
-            canvas.style.width = newWidth + 'px';
-            canvas.style.height = newHeight + 'px';
         }
         
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', resizeCanvas);
         resizeCanvas();
 
-        // Configurações do mundo - LIMITE AUMENTADO
-        const WORLD_SIZE = 4000; // Aumentado de 3000 para 4000
-        const VIEW_WIDTH = 1000;
+        // CONFIGURAÇÕES DO MAPA REDONDO
+        const WORLD_RADIUS = 1500; // Raio do mundo circular (menor que antes)
+        const VIEW_WIDTH = 1200;
         const VIEW_HEIGHT = 600;
-        const BOUNDARY_KILL_DISTANCE = 100; // Distância do limite para matar
-        const BOUNDARY_WARNING_DISTANCE = 300; // Distância para aviso
+        const ZOOM_SCALE = 1.5; // ZOOM AUMENTADO (1.5x maior)
+        
+        // Área segura é um círculo dentro do canvas
+        const CENTER_X = WORLD_RADIUS + 200; // Centro com margem
+        const CENTER_Y = WORLD_RADIUS + 200;
+        const WORLD_SIZE = (WORLD_RADIUS + 200) * 2; // Tamanho total para cálculos
 
         // Estado do jogo
         let gameRunning = false;
@@ -512,7 +517,6 @@
             joystickZone.addEventListener('touchend', handleEnd, { passive: false });
             joystickZone.addEventListener('touchcancel', handleEnd, { passive: false });
 
-            // Mouse para teste desktop
             joystickZone.addEventListener('mousedown', handleStart);
             window.addEventListener('mousemove', (e) => {
                 if (joystickActive) handleMove(e);
@@ -521,7 +525,7 @@
         }
 
         function updateJoystick(clientX, clientY) {
-            const maxDistance = 35;
+            const maxDistance = 30;
             let dx = clientX - joystickCenter.x;
             let dy = clientY - joystickCenter.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
@@ -534,7 +538,6 @@
             
             joystickStick.style.transform = `translate(${dx}px, ${dy}px)`;
             
-            // Normalizar vetor (-1 a 1)
             joystickVector = {
                 x: dx / maxDistance,
                 y: dy / maxDistance
@@ -569,6 +572,30 @@
         setupJoystick();
         setupBoostButton();
 
+        // FUNÇÕES UTILITÁRIAS PARA MAPA REDONDO
+        function isInsideCircle(x, y) {
+            const dx = x - CENTER_X;
+            const dy = y - CENTER_Y;
+            return Math.sqrt(dx * dx + dy * dy) <= WORLD_RADIUS;
+        }
+
+        function getDistanceToBoundary(x, y) {
+            const dx = x - CENTER_X;
+            const dy = y - CENTER_Y;
+            const distFromCenter = Math.sqrt(dx * dx + dy * dy);
+            return WORLD_RADIUS - distFromCenter;
+        }
+
+        function getRandomPositionInCircle() {
+            // Distribuição uniforme no círculo
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.sqrt(Math.random()) * (WORLD_RADIUS - 100);
+            return {
+                x: CENTER_X + Math.cos(angle) * radius,
+                y: CENTER_Y + Math.sin(angle) * radius
+            };
+        }
+
         // Classe da Cobra
         class Snake {
             constructor(x, y, name, isPlayer = false, color = null) {
@@ -579,16 +606,16 @@
                 this.angle = 0;
                 this.speed = isPlayer ? 3 : 2 + Math.random() * 1.5;
                 this.baseSpeed = this.speed;
-                this.radius = 10;
+                this.radius = 15 * ZOOM_SCALE; // RAIO AUMENTADO
                 this.segments = [];
-                this.length = 20;
+                this.length = 15;
                 this.color = color || this.generateColor();
                 this.dead = false;
                 this.score = 0;
                 this.diedByBoundary = false;
                 
                 for (let i = 0; i < this.length; i++) {
-                    this.segments.push({ x: x - i * this.radius, y: y });
+                    this.segments.push({ x: x - i * this.radius * 0.5, y: y });
                 }
             }
 
@@ -600,26 +627,24 @@
             update() {
                 if (this.dead) return;
 
-                // Controle do jogador
+                // Controle
                 if (this.isPlayer) {
                     if (isMobile && joystickActive) {
-                        // Usar analógico
                         if (Math.abs(joystickVector.x) > 0.1 || Math.abs(joystickVector.y) > 0.1) {
                             this.angle = Math.atan2(joystickVector.y, joystickVector.x);
                         }
                     } else {
-                        // Usar mouse
                         const centerX = VIEW_WIDTH / 2;
                         const centerY = VIEW_HEIGHT / 2;
                         this.angle = Math.atan2(mouseY - centerY, mouseX - centerX);
                     }
 
-                    // Boost
                     if (boost) {
                         this.speed = this.baseSpeed * 1.8;
                         if (this.segments.length > 30 && Math.random() < 0.1) {
                             this.removeSegment();
-                            createFood(this.segments[this.segments.length-1].x, this.segments[this.segments.length-1].y, 2);
+                            const lastSeg = this.segments[this.segments.length-1];
+                            createFood(lastSeg.x, lastSeg.y, 2);
                         }
                     } else {
                         this.speed = this.baseSpeed;
@@ -632,11 +657,8 @@
                 const newX = this.x + Math.cos(this.angle) * this.speed;
                 const newY = this.y + Math.sin(this.angle) * this.speed;
 
-                // VERIFICAR LIMITE DO MAPA - MORRE SE TOCAR
-                if (newX < BOUNDARY_KILL_DISTANCE || 
-                    newX > WORLD_SIZE - BOUNDARY_KILL_DISTANCE ||
-                    newY < BOUNDARY_KILL_DISTANCE || 
-                    newY > WORLD_SIZE - BOUNDARY_KILL_DISTANCE) {
+                // VERIFICAR LIMITE CIRCULAR - MORRE SE SAIR
+                if (!isInsideCircle(newX, newY)) {
                     this.diedByBoundary = true;
                     this.die();
                     return;
@@ -645,7 +667,7 @@
                 this.x = newX;
                 this.y = newY;
 
-                // Atualizar segmentos
+                // Atualizar segmentos (menor espaçamento para visual mais compacto)
                 this.segments.unshift({ x: this.x, y: this.y });
                 if (this.segments.length > this.length) {
                     this.segments.pop();
@@ -655,32 +677,14 @@
             }
 
             aiBehavior() {
-                // Verificar se está perto do limite e fugir
-                const distToLeft = this.x;
-                const distToRight = WORLD_SIZE - this.x;
-                const distToTop = this.y;
-                const distToBottom = WORLD_SIZE - this.y;
+                // Distância até o limite
+                const distToBoundary = getDistanceToBoundary(this.x, this.y);
                 
-                const dangerDist = 200;
-                
-                if (distToLeft < dangerDist) {
-                    this.angle = 0; // Ir para direita
-                    this.speed = this.baseSpeed * 1.3;
-                    return;
-                }
-                if (distToRight < dangerDist) {
-                    this.angle = Math.PI; // Ir para esquerda
-                    this.speed = this.baseSpeed * 1.3;
-                    return;
-                }
-                if (distToTop < dangerDist) {
-                    this.angle = Math.PI / 2; // Ir para baixo
-                    this.speed = this.baseSpeed * 1.3;
-                    return;
-                }
-                if (distToBottom < dangerDist) {
-                    this.angle = -Math.PI / 2; // Ir para cima
-                    this.speed = this.baseSpeed * 1.3;
+                // Se perto do limite, fugir para o centro
+                if (distToBoundary < 200) {
+                    const angleToCenter = Math.atan2(CENTER_Y - this.y, CENTER_X - this.x);
+                    this.angle = angleToCenter;
+                    this.speed = this.baseSpeed * 1.5;
                     return;
                 }
 
@@ -690,19 +694,20 @@
                 
                 foods.forEach(food => {
                     const dist = Math.hypot(food.x - this.x, food.y - this.y);
-                    if (dist < minDist && dist < 300) {
+                    if (dist < minDist && dist < 400) {
                         minDist = dist;
                         nearestFood = food;
                     }
                 });
 
+                // Evitar jogadores maiores
                 let avoidAngle = null;
-                let dangerDistPlayer = 100 + this.length * 2;
+                const dangerDist = 150 + this.length * 3;
                 
                 [player, ...bots].forEach(other => {
                     if (other !== this && !other.dead) {
                         const dist = Math.hypot(other.x - this.x, other.y - this.y);
-                        if (dist < dangerDistPlayer && other.length > this.length) {
+                        if (dist < dangerDist && other.length > this.length + 5) {
                             avoidAngle = Math.atan2(this.y - other.y, this.x - other.x);
                         }
                     }
@@ -748,7 +753,7 @@
             grow(amount) {
                 this.length += amount;
                 this.score += amount * 10;
-                this.radius = Math.min(20, 10 + this.length / 50);
+                this.radius = Math.min(30 * ZOOM_SCALE, (15 * ZOOM_SCALE) + (this.length / 30));
                 
                 if (this.length % 20 === 0) {
                     this.baseSpeed = Math.min(5, 3 + this.length / 200);
@@ -766,8 +771,9 @@
                 if (this.dead) return;
                 this.dead = true;
                 
+                // Drop de comida
                 this.segments.forEach((seg, i) => {
-                    if (i % 3 === 0) {
+                    if (i % 2 === 0) {
                         createFood(seg.x, seg.y, 5);
                     }
                 });
@@ -788,12 +794,13 @@
                 ctx.shadowBlur = 20;
                 ctx.shadowColor = this.color;
 
+                // Desenhar corpo com ZOOM
                 for (let i = this.segments.length - 1; i >= 0; i--) {
                     const seg = this.segments[i];
                     const sx = seg.x - cameraX;
                     const sy = seg.y - cameraY;
                     
-                    if (sx < -50 || sx > VIEW_WIDTH + 50 || sy < -50 || sy > VIEW_HEIGHT + 50) continue;
+                    if (sx < -100 || sx > VIEW_WIDTH + 100 || sy < -100 || sy > VIEW_HEIGHT + 100) continue;
 
                     const radius = this.radius * (1 - i / this.segments.length * 0.3);
                     const alpha = 1 - (i / this.segments.length) * 0.5;
@@ -804,12 +811,14 @@
                     ctx.arc(sx, sy, radius, 0, Math.PI * 2);
                     ctx.fill();
                     
+                    // Brilho interno
                     ctx.fillStyle = 'rgba(255,255,255,0.3)';
                     ctx.beginPath();
                     ctx.arc(sx - radius*0.3, sy - radius*0.3, radius*0.4, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
+                // Olhos
                 ctx.globalAlpha = 1;
                 ctx.shadowBlur = 0;
                 const eyeOffset = this.radius * 0.5;
@@ -827,6 +836,7 @@
                        this.radius * 0.4, 0, Math.PI * 2);
                 ctx.fill();
 
+                // Pupilas
                 ctx.fillStyle = 'black';
                 ctx.beginPath();
                 ctx.arc(screenX + Math.cos(this.angle + Math.PI/3) * eyeOffset + Math.cos(this.angle) * 3, 
@@ -840,9 +850,10 @@
                        this.radius * 0.2, 0, Math.PI * 2);
                 ctx.fill();
 
-                if (this.isPlayer || this.length > 30) {
+                // Nome
+                if (this.isPlayer || this.length > 20) {
                     ctx.fillStyle = 'white';
-                    ctx.font = `bold ${Math.max(12, this.radius)}px Arial`;
+                    ctx.font = `bold ${Math.max(14, this.radius * 0.8)}px Arial`;
                     ctx.textAlign = 'center';
                     ctx.strokeStyle = 'black';
                     ctx.lineWidth = 3;
@@ -856,10 +867,16 @@
 
         class Food {
             constructor(x, y, value = 1) {
-                this.x = x || (BOUNDARY_KILL_DISTANCE + Math.random() * (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE));
-                this.y = y || (BOUNDARY_KILL_DISTANCE + Math.random() * (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE));
+                if (x && y) {
+                    this.x = x;
+                    this.y = y;
+                } else {
+                    const pos = getRandomPositionInCircle();
+                    this.x = pos.x;
+                    this.y = pos.y;
+                }
                 this.value = value;
-                this.radius = 3 + value * 2;
+                this.radius = (4 + value * 2) * ZOOM_SCALE; // COMIDA MAIOR
                 this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
                 this.pulse = 0;
             }
@@ -872,12 +889,12 @@
                 const screenX = this.x - cameraX;
                 const screenY = this.y - cameraY;
 
-                if (screenX < -10 || screenX > VIEW_WIDTH + 10 || screenY < -10 || screenY > VIEW_HEIGHT + 10) return;
+                if (screenX < -20 || screenX > VIEW_WIDTH + 20 || screenY < -20 || screenY > VIEW_HEIGHT + 20) return;
 
                 const scale = 1 + Math.sin(this.pulse) * 0.2;
                 
                 ctx.save();
-                ctx.shadowBlur = 10;
+                ctx.shadowBlur = 15;
                 ctx.shadowColor = this.color;
                 ctx.fillStyle = this.color;
                 ctx.beginPath();
@@ -895,7 +912,7 @@
                 this.vy = (Math.random() - 0.5) * 4;
                 this.life = 1;
                 this.color = color;
-                this.size = Math.random() * 4 + 2;
+                this.size = (Math.random() * 4 + 2) * ZOOM_SCALE;
             }
 
             update() {
@@ -930,34 +947,33 @@
         }
 
         function initGame() {
-            // Resetar estado completamente
             gameRunning = false;
             if (gameLoopId) {
                 cancelAnimationFrame(gameLoopId);
                 gameLoopId = null;
             }
             
-            player = new Snake(WORLD_SIZE/2, WORLD_SIZE/2, "Você", true, '#00ff88');
+            // Criar jogador no centro
+            player = new Snake(CENTER_X, CENTER_Y, "Você", true, '#00ff88');
             
+            // Criar bots
             bots = [];
-            for (let i = 0; i < 15; i++) {
-                const x = BOUNDARY_KILL_DISTANCE + Math.random() * (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE);
-                const y = BOUNDARY_KILL_DISTANCE + Math.random() * (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE);
-                const names = ['Cobra', 'Serpente', 'Python', 'Víbora', 'Cascavel', 'Naja', 'Coral', 'Mamba', 'Boa', 'Cobra++'];
+            for (let i = 0; i < 12; i++) {
+                const pos = getRandomPositionInCircle();
+                const names = ['Cobra', 'Python', 'Naja', 'Víbora', 'Cascavel', 'Naja', 'Coral', 'Mamba', 'Boa', 'Cobra++'];
                 const name = names[Math.floor(Math.random() * names.length)] + ' ' + Math.floor(Math.random() * 99);
-                bots.push(new Snake(x, y, name, false));
+                bots.push(new Snake(pos.x, pos.y, name, false));
             }
 
+            // Criar comida
             foods = [];
-            for (let i = 0; i < 200; i++) {
+            for (let i = 0; i < 150; i++) {
                 createFood();
             }
 
             particles = [];
             
-            // Resetar UI
             document.getElementById('boundaryWarning').classList.remove('show');
-            document.querySelectorAll('.boundary-indicator').forEach(el => el.classList.remove('show'));
         }
 
         function startGame() {
@@ -971,29 +987,24 @@
         }
 
         function restartGame() {
-            // Garantir que o jogo anterior parou completamente
             gameRunning = false;
             if (gameLoopId) {
                 cancelAnimationFrame(gameLoopId);
                 gameLoopId = null;
             }
             
-            // Limpar arrays
             foods = [];
             bots = [];
             particles = [];
             player = null;
             
-            // Resetar controles
             boost = false;
             boostButton.classList.remove('active');
             boostButton.textContent = 'BOOST';
             
-            // Esconder game over e mostrar menu
             document.getElementById('gameOver').style.display = 'none';
             document.getElementById('menu').classList.remove('hidden');
             
-            // Pequeno delay para garantir que tudo foi limpo
             setTimeout(() => {
                 startGame();
             }, 100);
@@ -1014,7 +1025,7 @@
             
             const deathReason = document.getElementById('deathReason');
             if (diedByBoundary) {
-                deathReason.textContent = '☠️ Você tocou no limite do mapa!';
+                deathReason.textContent = '☠️ Você saiu do círculo!';
             } else {
                 deathReason.textContent = '☠️ Você bateu em outra cobra!';
             }
@@ -1025,79 +1036,40 @@
         function updateCamera() {
             if (!player) return;
             
-            const targetX = player.x - VIEW_WIDTH / 2;
-            const targetY = player.y - VIEW_HEIGHT / 2;
+            // Centralizar no jogador com ZOOM
+            const targetX = player.x - (VIEW_WIDTH / 2);
+            const targetY = player.y - (VIEW_HEIGHT / 2);
             
             camera.x += (targetX - camera.x) * 0.1;
             camera.y += (targetY - camera.y) * 0.1;
-            
-            camera.x = Math.max(0, Math.min(WORLD_SIZE - VIEW_WIDTH, camera.x));
-            camera.y = Math.max(0, Math.min(WORLD_SIZE - VIEW_HEIGHT, camera.y));
         }
 
         function checkBoundaryWarning() {
             if (!player) return;
             
-            const distToLeft = player.x;
-            const distToRight = WORLD_SIZE - player.x;
-            const distToTop = player.y;
-            const distToBottom = WORLD_SIZE - player.y;
-            
+            const distToBoundary = getDistanceToBoundary(player.x, player.y);
             const warning = document.getElementById('boundaryWarning');
-            const indicators = {
-                top: document.getElementById('boundaryTop'),
-                bottom: document.getElementById('boundaryBottom'),
-                left: document.getElementById('boundaryLeft'),
-                right: document.getElementById('boundaryRight')
-            };
             
-            // Verificar se está perto de algum limite
-            let nearBoundary = false;
-            
-            if (distToLeft < BOUNDARY_WARNING_DISTANCE) {
-                indicators.left.classList.add('show');
-                nearBoundary = true;
-            } else {
-                indicators.left.classList.remove('show');
-            }
-            
-            if (distToRight < BOUNDARY_WARNING_DISTANCE) {
-                indicators.right.classList.add('show');
-                nearBoundary = true;
-            } else {
-                indicators.right.classList.remove('show');
-            }
-            
-            if (distToTop < BOUNDARY_WARNING_DISTANCE) {
-                indicators.top.classList.add('show');
-                nearBoundary = true;
-            } else {
-                indicators.top.classList.remove('show');
-            }
-            
-            if (distToBottom < BOUNDARY_WARNING_DISTANCE) {
-                indicators.bottom.classList.add('show');
-                nearBoundary = true;
-            } else {
-                indicators.bottom.classList.remove('show');
-            }
-            
-            // Mostrar aviso central se muito perto
-            const minDist = Math.min(distToLeft, distToRight, distToTop, distToBottom);
-            if (minDist < BOUNDARY_WARNING_DISTANCE / 2) {
+            if (distToBoundary < 250) {
                 warning.classList.add('show');
-                warning.style.opacity = 1 - (minDist / (BOUNDARY_WARNING_DISTANCE / 2));
+                const opacity = 1 - (distToBoundary / 250);
+                warning.style.opacity = Math.max(0.3, opacity);
             } else {
                 warning.classList.remove('show');
             }
         }
 
         function drawGrid() {
-            const gridSize = 50;
+            // Fundo escuro
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+
+            // Grade sutil
+            const gridSize = 60 * ZOOM_SCALE;
             const offsetX = -camera.x % gridSize;
             const offsetY = -camera.y % gridSize;
 
-            ctx.strokeStyle = 'rgba(233, 69, 96, 0.1)';
+            ctx.strokeStyle = 'rgba(233, 69, 96, 0.08)';
             ctx.lineWidth = 1;
 
             for (let x = offsetX; x < VIEW_WIDTH; x += gridSize) {
@@ -1114,78 +1086,94 @@
                 ctx.stroke();
             }
 
-            // Desenhar limites do mundo - LINHA VERMELHA GROSSA
+            // Desenhar CÍRCULO do limite do mundo
             ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 8;
-            ctx.shadowBlur = 20;
+            ctx.lineWidth = 10;
+            ctx.shadowBlur = 30;
             ctx.shadowColor = '#ff0000';
-            ctx.strokeRect(
-                BOUNDARY_KILL_DISTANCE - camera.x, 
-                BOUNDARY_KILL_DISTANCE - camera.y, 
-                WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE, 
-                WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE
-            );
-            ctx.shadowBlur = 0;
             
-            // Área morta (fora dos limites)
-            ctx.fillStyle = 'rgba(255, 0, 0, 0.1)';
-            ctx.fillRect(-camera.x, -camera.y, WORLD_SIZE, BOUNDARY_KILL_DISTANCE);
-            ctx.fillRect(-camera.x, WORLD_SIZE - BOUNDARY_KILL_DISTANCE - camera.y, WORLD_SIZE, BOUNDARY_KILL_DISTANCE);
-            ctx.fillRect(-camera.x, BOUNDARY_KILL_DISTANCE - camera.y, BOUNDARY_KILL_DISTANCE, WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE);
-            ctx.fillRect(WORLD_SIZE - BOUNDARY_KILL_DISTANCE - camera.x, BOUNDARY_KILL_DISTANCE - camera.y, BOUNDARY_KILL_DISTANCE, WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE);
+            ctx.beginPath();
+            ctx.arc(CENTER_X - camera.x, CENTER_Y - camera.y, WORLD_RADIUS, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.shadowBlur = 0;
+
+            // Área fora do círculo (morte) - escurecer
+            ctx.fillStyle = 'rgba(255, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+            
+            // Recortar círculo interno (área segura)
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(CENTER_X - camera.x, CENTER_Y - camera.y, WORLD_RADIUS - 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
         }
 
         function drawMinimap() {
-            miniCtx.fillStyle = 'rgba(0,0,0,0.8)';
-            miniCtx.fillRect(0, 0, 120, 120);
-
-            const scale = 120 / WORLD_SIZE;
-
+            const size = 100;
+            const center = size / 2;
+            const radius = 45;
+            
+            // Limpar
+            miniCtx.fillStyle = 'rgba(0,0,0,0.9)';
+            miniCtx.fillRect(0, 0, size, size);
+            
+            // Círculo do mundo
+            miniCtx.strokeStyle = '#ff0000';
+            miniCtx.lineWidth = 3;
+            miniCtx.beginPath();
+            miniCtx.arc(center, center, radius, 0, Math.PI * 2);
+            miniCtx.stroke();
+            
             // Área segura
             miniCtx.fillStyle = 'rgba(0, 255, 0, 0.2)';
-            miniCtx.fillRect(
-                BOUNDARY_KILL_DISTANCE * scale, 
-                BOUNDARY_KILL_DISTANCE * scale, 
-                (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE) * scale, 
-                (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE) * scale
-            );
-
-            // Área de perigo
-            miniCtx.strokeStyle = '#ff0000';
-            miniCtx.lineWidth = 2;
-            miniCtx.strokeRect(
-                BOUNDARY_KILL_DISTANCE * scale, 
-                BOUNDARY_KILL_DISTANCE * scale, 
-                (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE) * scale, 
-                (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE) * scale
-            );
-
-            // Comida
+            miniCtx.beginPath();
+            miniCtx.arc(center, center, radius - 3, 0, Math.PI * 2);
+            miniCtx.fill();
+            
+            const scale = radius / WORLD_RADIUS;
+            
+            // Comida (pontos)
             miniCtx.fillStyle = '#ffff00';
             foods.forEach(food => {
-                miniCtx.fillRect(food.x * scale, food.y * scale, 2, 2);
+                const dx = food.x - CENTER_X;
+                const dy = food.y - CENTER_Y;
+                if (Math.sqrt(dx*dx + dy*dy) <= WORLD_RADIUS) {
+                    miniCtx.fillRect(center + dx * scale, center + dy * scale, 2, 2);
+                }
             });
-
+            
             // Bots
             bots.forEach(bot => {
                 if (!bot.dead) {
+                    const dx = bot.x - CENTER_X;
+                    const dy = bot.y - CENTER_Y;
                     miniCtx.fillStyle = bot.color;
-                    miniCtx.fillRect(bot.x * scale - 2, bot.y * scale - 2, 4, 4);
+                    miniCtx.fillRect(center + dx * scale - 2, center + dy * scale - 2, 4, 4);
                 }
             });
-
-            // Jogador
+            
+            // Jogador (seta indicando direção)
             if (player && !player.dead) {
+                const dx = player.x - CENTER_X;
+                const dy = player.y - CENTER_Y;
+                const px = center + dx * scale;
+                const py = center + dy * scale;
+                
                 miniCtx.fillStyle = '#00ff00';
                 miniCtx.beginPath();
-                miniCtx.arc(player.x * scale, player.y * scale, 4, 0, Math.PI * 2);
+                miniCtx.arc(px, py, 5, 0, Math.PI * 2);
                 miniCtx.fill();
+                
+                // Direção
+                miniCtx.strokeStyle = '#00ff00';
+                miniCtx.lineWidth = 2;
+                miniCtx.beginPath();
+                miniCtx.moveTo(px, py);
+                miniCtx.lineTo(px + Math.cos(player.angle) * 10, py + Math.sin(player.angle) * 10);
+                miniCtx.stroke();
             }
-
-            // Viewport
-            miniCtx.strokeStyle = '#fff';
-            miniCtx.lineWidth = 1;
-            miniCtx.strokeRect(camera.x * scale, camera.y * scale, VIEW_WIDTH * scale, VIEW_HEIGHT * scale);
         }
 
         function updateLeaderboard() {
@@ -1207,10 +1195,6 @@
         function gameLoop() {
             if (!gameRunning) return;
 
-            // Limpar canvas
-            ctx.fillStyle = '#0a0a0a';
-            ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-
             updateCamera();
             checkBoundaryWarning();
             drawGrid();
@@ -1221,18 +1205,18 @@
                 food.draw(ctx, camera.x, camera.y);
             });
 
-            if (foods.length < 150) {
+            if (foods.length < 120) {
                 createFood();
             }
 
-            // Atualizar e desenhar partículas
+            // Partículas
             particles = particles.filter(p => {
                 p.update();
                 p.draw(ctx, camera.x, camera.y);
                 return p.life > 0;
             });
 
-            // Atualizar e desenhar cobras
+            // Cobras
             const allSnakes = [player, ...bots].filter(s => s).sort((a, b) => a.length - b.length);
             
             allSnakes.forEach(snake => {
@@ -1240,20 +1224,19 @@
                 snake.draw(ctx, camera.x, camera.y);
             });
 
-            // Remover bots mortos e adicionar novos
+            // Respawn bots
             bots = bots.filter(bot => !bot.dead);
-            if (bots.length < 10) {
-                const x = BOUNDARY_KILL_DISTANCE + Math.random() * (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE);
-                const y = BOUNDARY_KILL_DISTANCE + Math.random() * (WORLD_SIZE - 2 * BOUNDARY_KILL_DISTANCE);
+            if (bots.length < 8) {
+                const pos = getRandomPositionInCircle();
                 const names = ['Cobra', 'Serpente', 'Python', 'Víbora', 'Cascavel', 'Naja'];
                 const name = names[Math.floor(Math.random() * names.length)] + ' ' + Math.floor(Math.random() * 99);
-                bots.push(new Snake(x, y, name, false));
+                bots.push(new Snake(pos.x, pos.y, name, false));
             }
 
-            // Atualizar UI
+            // UI
             if (player) {
                 document.getElementById('score').textContent = player.length;
-                document.getElementById('pos').textContent = `${Math.floor(player.x)}, ${Math.floor(player.y)}`;
+                document.getElementById('pos').textContent = `${Math.floor(player.x - CENTER_X)},${Math.floor(player.y - CENTER_Y)}`;
             }
 
             updateLeaderboard();
