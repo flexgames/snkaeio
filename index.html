@@ -2,8 +2,10 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
-    <title>Snake.io Mobile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Snake.io Fullscreen</title>
     <style>
         * {
             margin: 0;
@@ -16,155 +18,157 @@
             -moz-user-select: none;
             -ms-user-select: none;
             user-select: none;
+            overflow: hidden;
         }
 
-        body {
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
+            color: white;
+        }
+
+        /* Container principal - tela cheia */
+        #gameContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            overflow: hidden;
-            position: fixed;
-            width: 100%;
-            height: 100%;
+            justify-content: center;
         }
 
-        h1 {
-            color: #e94560;
-            text-shadow: 0 0 20px #e94560, 0 0 40px #e94560;
-            margin: 5px 0;
-            font-size: 1.5em;
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        #gameContainer {
-            position: relative;
-            border-radius: 15px;
-            box-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
-            overflow: hidden;
-            max-width: 100%;
-            max-height: 75vh;
-        }
-
+        /* Canvas ocupa tudo */
         #gameCanvas {
             display: block;
             background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
-            border: 3px solid #e94560;
-            border-radius: 15px;
-            max-width: 100vw;
-            max-height: 75vh;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
-        /* Minimap no TOPO */
-        #minimap {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 100px;
-            background: rgba(0,0,0,0.85);
-            border: 2px solid #e94560;
-            border-radius: 50%; /* Redondo */
-            z-index: 20;
+        /* UI minimalista e pequena */
+        #ui {
+            position: fixed;
+            top: 5px;
+            left: 5px;
+            font-size: 12px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
+            z-index: 10;
+            background: rgba(0,0,0,0.6);
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1px solid #e94560;
+            line-height: 1.3;
         }
 
-        /* Controles Mobile */
+        #score {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Botão fullscreen */
+        #fullscreenBtn {
+            position: fixed;
+            top: 5px;
+            right: 5px;
+            z-index: 100;
+            background: rgba(233, 69, 96, 0.8);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Controles Mobile - mais compactos */
         #mobileControls {
             position: fixed;
-            bottom: 10px;
+            bottom: 0;
             left: 0;
             width: 100%;
-            height: 180px;
+            height: 150px;
             display: none;
             pointer-events: none;
-            z-index: 100;
+            z-index: 50;
         }
 
         #mobileControls.active {
             display: block;
         }
 
-        /* Analógico */
+        /* Analógico pequeno */
         #joystickZone {
             position: absolute;
-            left: 20px;
-            bottom: 10px;
-            width: 140px;
-            height: 140px;
+            left: 15px;
+            bottom: 15px;
+            width: 100px;
+            height: 100px;
             pointer-events: auto;
         }
 
         #joystickBase {
             position: absolute;
-            width: 110px;
-            height: 110px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 3px solid rgba(233, 69, 96, 0.5);
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(233, 69, 96, 0.6);
             border-radius: 50%;
-            top: 15px;
-            left: 15px;
+            top: 10px;
+            left: 10px;
         }
 
         #joystickStick {
             position: absolute;
-            width: 45px;
-            height: 45px;
+            width: 35px;
+            height: 35px;
             background: linear-gradient(45deg, #e94560, #ff6b6b);
             border-radius: 50%;
-            top: 47px;
-            left: 47px;
-            box-shadow: 0 0 20px rgba(233, 69, 96, 0.8);
-            transition: transform 0.05s;
+            top: 32px;
+            left: 32px;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.8);
         }
 
-        /* Botão de Boost */
+        /* Botão de Boost pequeno */
         #boostButton {
             position: absolute;
-            right: 30px;
-            bottom: 40px;
-            width: 90px;
-            height: 90px;
+            right: 20px;
+            bottom: 30px;
+            width: 70px;
+            height: 70px;
             background: linear-gradient(45deg, #ff6b6b, #ff0000);
             border-radius: 50%;
-            border: 4px solid rgba(255, 255, 255, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 10px;
             color: white;
             pointer-events: auto;
-            box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
-            transition: transform 0.1s, box-shadow 0.1s;
-        }
-
-        #boostButton:active {
-            transform: scale(0.9);
-            box-shadow: 0 0 35px rgba(255, 0, 0, 0.8);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
         }
 
         #boostButton.active {
             background: linear-gradient(45deg, #00ff88, #00cc6a);
-            box-shadow: 0 0 35px rgba(0, 255, 136, 0.8);
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.8);
         }
 
-        /* Aviso de Limite do Mapa */
+        /* Aviso de limite - discreto */
         #boundaryWarning {
-            position: absolute;
-            top: 120px;
+            position: fixed;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 0, 0, 0.3);
-            border: 2px solid rgba(255, 0, 0, 0.6);
-            color: #ff6b6b;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.4);
+            border: 2px solid #ff0000;
+            color: #fff;
             padding: 8px 16px;
             border-radius: 20px;
             font-weight: bold;
@@ -172,91 +176,38 @@
             opacity: 0;
             transition: opacity 0.3s;
             pointer-events: none;
-            z-index: 50;
+            z-index: 40;
         }
 
         #boundaryWarning.show {
             opacity: 1;
         }
 
-        /* UI */
-        #ui {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            color: #fff;
-            font-size: 14px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
-            z-index: 10;
-            background: rgba(0,0,0,0.6);
-            padding: 8px 12px;
-            border-radius: 10px;
-            border: 1px solid #e94560;
-        }
-
-        #score {
-            color: #00ff88;
-            font-weight: bold;
-            font-size: 18px;
-        }
-
-        #leaderboard {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.7);
-            padding: 8px;
-            border-radius: 10px;
-            color: #fff;
-            min-width: 100px;
-            border: 1px solid #e94560;
-            font-size: 11px;
-            max-height: 120px;
-            overflow-y: auto;
-            z-index: 10;
-        }
-
-        #leaderboard h3 {
-            color: #e94560;
-            margin-bottom: 5px;
-            text-align: center;
-            font-size: 12px;
-        }
-
-        .player-score {
-            display: flex;
-            justify-content: space-between;
-            margin: 2px 0;
-            font-size: 10px;
-        }
-
-        /* Menus */
+        /* Menus centralizados */
         #menu, #gameOver {
-            position: absolute;
+            position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
             background: rgba(0,0,0,0.95);
-            padding: 25px;
+            padding: 30px 40px;
             border-radius: 20px;
             border: 3px solid #e94560;
-            box-shadow: 0 0 40px rgba(233, 69, 96, 0.5);
+            box-shadow: 0 0 50px rgba(233, 69, 96, 0.5);
             z-index: 1000;
             max-width: 90vw;
-            max-height: 80vh;
-            overflow-y: auto;
         }
 
         #menu h2 {
             color: #e94560;
             margin-bottom: 15px;
-            font-size: 1.5em;
+            font-size: 1.8em;
         }
 
         #menu p {
             color: #fff;
-            margin: 5px 0;
+            margin: 8px 0;
             font-size: 13px;
         }
 
@@ -264,32 +215,17 @@
             background: linear-gradient(45deg, #e94560, #ff6b6b);
             color: white;
             border: none;
-            padding: 12px 25px;
+            padding: 12px 30px;
             font-size: 16px;
             border-radius: 25px;
             cursor: pointer;
             margin-top: 15px;
-            transition: all 0.3s;
-            text-transform: uppercase;
+            transition: transform 0.2s;
             font-weight: bold;
-            letter-spacing: 1px;
-            touch-action: manipulation;
         }
 
-        button:hover, button:active {
-            transform: scale(1.05);
-            box-shadow: 0 0 25px #e94560;
-        }
-
-        #controls {
-            margin-top: 15px;
-            color: #888;
-            font-size: 11px;
-            line-height: 1.4;
-        }
-
-        .hidden {
-            display: none !important;
+        button:active {
+            transform: scale(0.95);
         }
 
         #gameOver {
@@ -300,13 +236,6 @@
             color: #ff0000;
             font-size: 2em;
             margin-bottom: 15px;
-            animation: shake 0.5s ease-in-out;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
         }
 
         .final-score {
@@ -321,77 +250,70 @@
             font-size: 12px;
         }
 
-        /* Detectar mobile */
-        @media (pointer: coarse) {
-            #mobileControls {
-                display: block;
+        .hidden {
+            display: none !important;
+        }
+
+        /* Orientação */
+        @media screen and (orientation: portrait) {
+            #rotateMessage {
+                display: flex !important;
             }
-            #controls {
-                display: none;
+            #gameCanvas, #mobileControls, #ui {
+                display: none !important;
             }
         }
 
-        /* Orientação landscape forçada */
-        @media screen and (orientation: portrait) {
-            body::before {
-                content: "🔄 Gire o celular para jogar";
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: #1a1a2e;
-                color: #e94560;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 24px;
-                font-weight: bold;
-                z-index: 9999;
-            }
+        #rotateMessage {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            color: #e94560;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            z-index: 9999;
+            text-align: center;
+            padding: 20px;
         }
     </style>
 </head>
 <body>
-    <h1>🐍 SNAKE.IO</h1>
-    
+    <div id="rotateMessage">
+        🔄 Gire o celular<br>para jogar
+    </div>
+
     <div id="gameContainer">
-        <canvas id="gameCanvas" width="1200" height="600"></canvas>
+        <canvas id="gameCanvas"></canvas>
         
-        <!-- Minimap no TOPO (redondo) -->
-        <canvas id="minimap" width="100" height="100"></canvas>
+        <button id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tela Cheia</button>
         
-        <!-- Aviso de limite -->
-        <div id="boundaryWarning">⚠️ PERIGO: Limite do mapa!</div>
+        <div id="boundaryWarning">⚠️ Limite próximo!</div>
         
         <div id="ui">
-            <div>Tamanho: <span id="score">10</span></div>
-            <div>Pos: <span id="pos">0, 0</span></div>
-        </div>
-
-        <div id="leaderboard">
-            <h3>🏆 Ranking</h3>
-            <div id="rankingList"></div>
+            <div>Tam: <span id="score">10</span></div>
+            <div>Pos: <span id="pos">0,0</span></div>
         </div>
 
         <div id="menu">
             <h2>🐍 Snake.io</h2>
-            <p>Coma comida para crescer!</p>
-            <p>Evite bater em outras cobras!</p>
+            <p>Coma comida • Evite cobras</p>
             <p>Não saia do círculo vermelho!</p>
-            <button onclick="startGame()">Jogar Agora</button>
-            <div id="controls">
-                Desktop: WASD/Setas + Mouse<br>
-                Mobile: Analógico + Botão vermelho
-            </div>
+            <button onclick="startGame()">Jogar</button>
+            <button onclick="toggleFullscreen()" style="margin-left: 10px; background: #444;">⛶ Full</button>
         </div>
 
         <div id="gameOver">
             <h2>💀 GAME OVER</h2>
             <div class="final-score">Tamanho: <span id="finalSize">0</span></div>
-            <div class="final-score">Ranking: #<span id="finalRank">1</span></div>
+            <div class="final-score">Rank: #<span id="finalRank">1</span></div>
             <div id="deathReason"></div>
-            <button onclick="restartGame()">Jogar Novamente</button>
+            <button onclick="restartGame()">Recomeçar</button>
         </div>
     </div>
 
@@ -407,50 +329,13 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const minimap = document.getElementById('minimap');
-        const miniCtx = minimap.getContext('2d');
 
-        // Ajustar tamanho do canvas para tela cheia
-        function resizeCanvas() {
-            const isLandscape = window.innerWidth > window.innerHeight;
-            const maxWidth = window.innerWidth - 10;
-            const maxHeight = window.innerHeight * 0.78;
-            
-            if (isLandscape) {
-                // Landscape: usar proporção 2:1
-                let newWidth = maxWidth;
-                let newHeight = newWidth / 2;
-                
-                if (newHeight > maxHeight) {
-                    newHeight = maxHeight;
-                    newWidth = newHeight * 2;
-                }
-                
-                canvas.style.width = newWidth + 'px';
-                canvas.style.height = newHeight + 'px';
-            } else {
-                // Portrait: mensagem de rotação
-                canvas.style.width = '0px';
-                canvas.style.height = '0px';
-            }
-        }
+        // Configurações - TUDO MENOR PARA CABER MAIS NA TELA
+        const WORLD_RADIUS = 1200; // Mapa menor
+        const ZOOM_SCALE = 0.8; // Zoom reduzido (0.8 = 20% menor)
+        const PLAYER_RADIUS = 8 * ZOOM_SCALE; // Cobra menor
+        const FOOD_RADIUS = 2.5 * ZOOM_SCALE; // Comida menor
         
-        window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('orientationchange', resizeCanvas);
-        resizeCanvas();
-
-        // CONFIGURAÇÕES DO MAPA REDONDO
-        const WORLD_RADIUS = 1500; // Raio do mundo circular (menor que antes)
-        const VIEW_WIDTH = 1200;
-        const VIEW_HEIGHT = 600;
-        const ZOOM_SCALE = 1.5; // ZOOM AUMENTADO (1.5x maior)
-        
-        // Área segura é um círculo dentro do canvas
-        const CENTER_X = WORLD_RADIUS + 200; // Centro com margem
-        const CENTER_Y = WORLD_RADIUS + 200;
-        const WORLD_SIZE = (WORLD_RADIUS + 200) * 2; // Tamanho total para cálculos
-
-        // Estado do jogo
         let gameRunning = false;
         let gameLoopId = null;
         let player = null;
@@ -463,24 +348,68 @@
         let boost = false;
         let isMobile = false;
 
-        // Controles do analógico
+        // Analógico
         let joystickActive = false;
         let joystickVector = { x: 0, y: 0 };
         let joystickCenter = { x: 0, y: 0 };
 
         // Detectar mobile
-        function detectMobile() {
-            return (('ontouchstart' in window) ||
-                (navigator.maxTouchPoints > 0) ||
-                (navigator.msMaxTouchPoints > 0));
-        }
-
-        isMobile = detectMobile();
+        isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
         if (isMobile) {
             document.getElementById('mobileControls').classList.add('active');
         }
 
-        // Configurar analógico
+        // Fullscreen API
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) elem.requestFullscreen();
+                else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+                else if (elem.mozRequestFullScreen) elem.mozRequestFullScreen();
+                else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+            }
+        }
+
+        // Redimensionar canvas para tela cheia
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Centro do mundo
+        const CENTER_X = WORLD_RADIUS + 100;
+        const CENTER_Y = WORLD_RADIUS + 100;
+
+        function isInsideCircle(x, y) {
+            const dx = x - CENTER_X;
+            const dy = y - CENTER_Y;
+            return Math.sqrt(dx * dx + dy * dy) <= WORLD_RADIUS;
+        }
+
+        function getDistanceToBoundary(x, y) {
+            const dx = x - CENTER_X;
+            const dy = y - CENTER_Y;
+            return WORLD_RADIUS - Math.sqrt(dx * dx + dy * dy);
+        }
+
+        function getRandomPositionInCircle() {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.sqrt(Math.random()) * (WORLD_RADIUS - 50);
+            return {
+                x: CENTER_X + Math.cos(angle) * radius,
+                y: CENTER_Y + Math.sin(angle) * radius
+            };
+        }
+
+        // Setup joystick
         const joystickZone = document.getElementById('joystickZone');
         const joystickStick = document.getElementById('joystickStick');
         const boostButton = document.getElementById('boostButton');
@@ -515,88 +444,44 @@
             joystickZone.addEventListener('touchstart', handleStart, { passive: false });
             joystickZone.addEventListener('touchmove', handleMove, { passive: false });
             joystickZone.addEventListener('touchend', handleEnd, { passive: false });
-            joystickZone.addEventListener('touchcancel', handleEnd, { passive: false });
-
+            
             joystickZone.addEventListener('mousedown', handleStart);
-            window.addEventListener('mousemove', (e) => {
-                if (joystickActive) handleMove(e);
-            });
+            window.addEventListener('mousemove', (e) => { if (joystickActive) handleMove(e); });
             window.addEventListener('mouseup', handleEnd);
         }
 
         function updateJoystick(clientX, clientY) {
-            const maxDistance = 30;
+            const maxDist = 25;
             let dx = clientX - joystickCenter.x;
             let dy = clientY - joystickCenter.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
+            const dist = Math.sqrt(dx * dx + dy * dy);
             
-            if (distance > maxDistance) {
+            if (dist > maxDist) {
                 const angle = Math.atan2(dy, dx);
-                dx = Math.cos(angle) * maxDistance;
-                dy = Math.sin(angle) * maxDistance;
+                dx = Math.cos(angle) * maxDist;
+                dy = Math.sin(angle) * maxDist;
             }
             
             joystickStick.style.transform = `translate(${dx}px, ${dy}px)`;
-            
-            joystickVector = {
-                x: dx / maxDistance,
-                y: dy / maxDistance
-            };
+            joystickVector = { x: dx / maxDist, y: dy / maxDist };
         }
 
-        // Configurar botão de boost
-        function setupBoostButton() {
-            const handleBoostStart = (e) => {
-                e.preventDefault();
-                boost = true;
-                boostButton.classList.add('active');
-                boostButton.textContent = 'ON';
-            };
-
-            const handleBoostEnd = (e) => {
-                e.preventDefault();
-                boost = false;
-                boostButton.classList.remove('active');
-                boostButton.textContent = 'BOOST';
-            };
-
-            boostButton.addEventListener('touchstart', handleBoostStart, { passive: false });
-            boostButton.addEventListener('touchend', handleBoostEnd, { passive: false });
-            boostButton.addEventListener('touchcancel', handleBoostEnd, { passive: false });
+        // Setup boost
+        function setupBoost() {
+            const start = (e) => { e.preventDefault(); boost = true; boostButton.classList.add('active'); };
+            const end = (e) => { e.preventDefault(); boost = false; boostButton.classList.remove('active'); };
             
-            boostButton.addEventListener('mousedown', handleBoostStart);
-            boostButton.addEventListener('mouseup', handleBoostEnd);
-            boostButton.addEventListener('mouseleave', handleBoostEnd);
+            boostButton.addEventListener('touchstart', start, { passive: false });
+            boostButton.addEventListener('touchend', end, { passive: false });
+            boostButton.addEventListener('mousedown', start);
+            boostButton.addEventListener('mouseup', end);
+            boostButton.addEventListener('mouseleave', end);
         }
 
         setupJoystick();
-        setupBoostButton();
+        setupBoost();
 
-        // FUNÇÕES UTILITÁRIAS PARA MAPA REDONDO
-        function isInsideCircle(x, y) {
-            const dx = x - CENTER_X;
-            const dy = y - CENTER_Y;
-            return Math.sqrt(dx * dx + dy * dy) <= WORLD_RADIUS;
-        }
-
-        function getDistanceToBoundary(x, y) {
-            const dx = x - CENTER_X;
-            const dy = y - CENTER_Y;
-            const distFromCenter = Math.sqrt(dx * dx + dy * dy);
-            return WORLD_RADIUS - distFromCenter;
-        }
-
-        function getRandomPositionInCircle() {
-            // Distribuição uniforme no círculo
-            const angle = Math.random() * Math.PI * 2;
-            const radius = Math.sqrt(Math.random()) * (WORLD_RADIUS - 100);
-            return {
-                x: CENTER_X + Math.cos(angle) * radius,
-                y: CENTER_Y + Math.sin(angle) * radius
-            };
-        }
-
-        // Classe da Cobra
+        // Classes
         class Snake {
             constructor(x, y, name, isPlayer = false, color = null) {
                 this.x = x;
@@ -604,14 +489,13 @@
                 this.name = name;
                 this.isPlayer = isPlayer;
                 this.angle = 0;
-                this.speed = isPlayer ? 3 : 2 + Math.random() * 1.5;
+                this.speed = isPlayer ? 2.5 : 1.8 + Math.random();
                 this.baseSpeed = this.speed;
-                this.radius = 15 * ZOOM_SCALE; // RAIO AUMENTADO
+                this.radius = PLAYER_RADIUS;
                 this.segments = [];
-                this.length = 15;
+                this.length = 12;
                 this.color = color || this.generateColor();
                 this.dead = false;
-                this.score = 0;
                 this.diedByBoundary = false;
                 
                 for (let i = 0; i < this.length; i++) {
@@ -627,24 +511,22 @@
             update() {
                 if (this.dead) return;
 
-                // Controle
                 if (this.isPlayer) {
                     if (isMobile && joystickActive) {
                         if (Math.abs(joystickVector.x) > 0.1 || Math.abs(joystickVector.y) > 0.1) {
                             this.angle = Math.atan2(joystickVector.y, joystickVector.x);
                         }
                     } else {
-                        const centerX = VIEW_WIDTH / 2;
-                        const centerY = VIEW_HEIGHT / 2;
+                        const centerX = canvas.width / 2;
+                        const centerY = canvas.height / 2;
                         this.angle = Math.atan2(mouseY - centerY, mouseX - centerX);
                     }
 
                     if (boost) {
                         this.speed = this.baseSpeed * 1.8;
-                        if (this.segments.length > 30 && Math.random() < 0.1) {
+                        if (this.length > 25 && Math.random() < 0.08) {
                             this.removeSegment();
-                            const lastSeg = this.segments[this.segments.length-1];
-                            createFood(lastSeg.x, lastSeg.y, 2);
+                            createFood(this.segments[this.segments.length-1].x, this.segments[this.segments.length-1].y, 2);
                         }
                     } else {
                         this.speed = this.baseSpeed;
@@ -653,11 +535,9 @@
                     this.aiBehavior();
                 }
 
-                // Calcular nova posição
                 const newX = this.x + Math.cos(this.angle) * this.speed;
                 const newY = this.y + Math.sin(this.angle) * this.speed;
 
-                // VERIFICAR LIMITE CIRCULAR - MORRE SE SAIR
                 if (!isInsideCircle(newX, newY)) {
                     this.diedByBoundary = true;
                     this.die();
@@ -667,42 +547,34 @@
                 this.x = newX;
                 this.y = newY;
 
-                // Atualizar segmentos (menor espaçamento para visual mais compacto)
                 this.segments.unshift({ x: this.x, y: this.y });
-                if (this.segments.length > this.length) {
-                    this.segments.pop();
-                }
+                if (this.segments.length > this.length) this.segments.pop();
 
                 this.checkCollisions();
             }
 
             aiBehavior() {
-                // Distância até o limite
                 const distToBoundary = getDistanceToBoundary(this.x, this.y);
                 
-                // Se perto do limite, fugir para o centro
-                if (distToBoundary < 200) {
-                    const angleToCenter = Math.atan2(CENTER_Y - this.y, CENTER_X - this.x);
-                    this.angle = angleToCenter;
-                    this.speed = this.baseSpeed * 1.5;
+                if (distToBoundary < 150) {
+                    this.angle = Math.atan2(CENTER_Y - this.y, CENTER_X - this.x);
+                    this.speed = this.baseSpeed * 1.4;
                     return;
                 }
 
-                // Comportamento normal
                 let nearestFood = null;
                 let minDist = Infinity;
                 
                 foods.forEach(food => {
                     const dist = Math.hypot(food.x - this.x, food.y - this.y);
-                    if (dist < minDist && dist < 400) {
+                    if (dist < minDist && dist < 300) {
                         minDist = dist;
                         nearestFood = food;
                     }
                 });
 
-                // Evitar jogadores maiores
                 let avoidAngle = null;
-                const dangerDist = 150 + this.length * 3;
+                const dangerDist = 100 + this.length * 2;
                 
                 [player, ...bots].forEach(other => {
                     if (other !== this && !other.dead) {
@@ -723,7 +595,6 @@
             }
 
             checkCollisions() {
-                // Colisão com comida
                 for (let i = foods.length - 1; i >= 0; i--) {
                     const food = foods[i];
                     const dist = Math.hypot(food.x - this.x, food.y - this.y);
@@ -734,15 +605,12 @@
                     }
                 }
 
-                // Colisão com outras cobras
                 const allSnakes = [player, ...bots].filter(s => s && !s.dead);
                 for (let snake of allSnakes) {
                     if (snake === this) continue;
-                    
                     for (let i = 0; i < snake.segments.length; i++) {
-                        const segment = snake.segments[i];
-                        const dist = Math.hypot(segment.x - this.x, segment.y - this.y);
-                        if (dist < this.radius + snake.radius * 0.8) {
+                        const dist = Math.hypot(snake.segments[i].x - this.x, snake.segments[i].y - this.y);
+                        if (dist < this.radius + snake.radius * 0.7) {
                             this.die();
                             return;
                         }
@@ -753,15 +621,12 @@
             grow(amount) {
                 this.length += amount;
                 this.score += amount * 10;
-                this.radius = Math.min(30 * ZOOM_SCALE, (15 * ZOOM_SCALE) + (this.length / 30));
-                
-                if (this.length % 20 === 0) {
-                    this.baseSpeed = Math.min(5, 3 + this.length / 200);
-                }
+                this.radius = Math.min(15 * ZOOM_SCALE, PLAYER_RADIUS + (this.length / 40));
+                if (this.length % 25 === 0) this.baseSpeed = Math.min(4, 2.5 + this.length / 250);
             }
 
             removeSegment() {
-                if (this.segments.length > 10) {
+                if (this.segments.length > 8) {
                     this.length--;
                     this.segments.pop();
                 }
@@ -771,17 +636,10 @@
                 if (this.dead) return;
                 this.dead = true;
                 
-                // Drop de comida
-                this.segments.forEach((seg, i) => {
-                    if (i % 2 === 0) {
-                        createFood(seg.x, seg.y, 5);
-                    }
-                });
-                createParticles(this.x, this.y, this.color, 20);
+                this.segments.forEach((seg, i) => { if (i % 2 === 0) createFood(seg.x, seg.y, 4); });
+                createParticles(this.x, this.y, this.color, 15);
                 
-                if (this.isPlayer) {
-                    endGame(this.diedByBoundary);
-                }
+                if (this.isPlayer) endGame(this.diedByBoundary);
             }
 
             draw(ctx, cameraX, cameraY) {
@@ -791,74 +649,54 @@
                 const screenY = this.y - cameraY;
 
                 ctx.save();
-                ctx.shadowBlur = 20;
+                ctx.shadowBlur = 15;
                 ctx.shadowColor = this.color;
 
-                // Desenhar corpo com ZOOM
                 for (let i = this.segments.length - 1; i >= 0; i--) {
                     const seg = this.segments[i];
                     const sx = seg.x - cameraX;
                     const sy = seg.y - cameraY;
                     
-                    if (sx < -100 || sx > VIEW_WIDTH + 100 || sy < -100 || sy > VIEW_HEIGHT + 100) continue;
+                    if (sx < -50 || sx > canvas.width + 50 || sy < -50 || sy > canvas.height + 50) continue;
 
                     const radius = this.radius * (1 - i / this.segments.length * 0.3);
-                    const alpha = 1 - (i / this.segments.length) * 0.5;
                     
-                    ctx.globalAlpha = alpha;
+                    ctx.globalAlpha = 1 - (i / this.segments.length) * 0.5;
                     ctx.fillStyle = this.color;
                     ctx.beginPath();
                     ctx.arc(sx, sy, radius, 0, Math.PI * 2);
                     ctx.fill();
                     
-                    // Brilho interno
                     ctx.fillStyle = 'rgba(255,255,255,0.3)';
                     ctx.beginPath();
                     ctx.arc(sx - radius*0.3, sy - radius*0.3, radius*0.4, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
-                // Olhos
                 ctx.globalAlpha = 1;
                 ctx.shadowBlur = 0;
                 const eyeOffset = this.radius * 0.5;
                 
                 ctx.fillStyle = 'white';
                 ctx.beginPath();
-                ctx.arc(screenX + Math.cos(this.angle + Math.PI/3) * eyeOffset, 
-                       screenY + Math.sin(this.angle + Math.PI/3) * eyeOffset, 
-                       this.radius * 0.4, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.beginPath();
-                ctx.arc(screenX + Math.cos(this.angle - Math.PI/3) * eyeOffset, 
-                       screenY + Math.sin(this.angle - Math.PI/3) * eyeOffset, 
-                       this.radius * 0.4, 0, Math.PI * 2);
+                ctx.arc(screenX + Math.cos(this.angle + Math.PI/3)*eyeOffset, screenY + Math.sin(this.angle + Math.PI/3)*eyeOffset, this.radius*0.35, 0, Math.PI*2);
+                ctx.arc(screenX + Math.cos(this.angle - Math.PI/3)*eyeOffset, screenY + Math.sin(this.angle - Math.PI/3)*eyeOffset, this.radius*0.35, 0, Math.PI*2);
                 ctx.fill();
 
-                // Pupilas
                 ctx.fillStyle = 'black';
                 ctx.beginPath();
-                ctx.arc(screenX + Math.cos(this.angle + Math.PI/3) * eyeOffset + Math.cos(this.angle) * 3, 
-                       screenY + Math.sin(this.angle + Math.PI/3) * eyeOffset + Math.sin(this.angle) * 3, 
-                       this.radius * 0.2, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.beginPath();
-                ctx.arc(screenX + Math.cos(this.angle - Math.PI/3) * eyeOffset + Math.cos(this.angle) * 3, 
-                       screenY + Math.sin(this.angle - Math.PI/3) * eyeOffset + Math.sin(this.angle) * 3, 
-                       this.radius * 0.2, 0, Math.PI * 2);
+                ctx.arc(screenX + Math.cos(this.angle + Math.PI/3)*eyeOffset + Math.cos(this.angle)*2, screenY + Math.sin(this.angle + Math.PI/3)*eyeOffset + Math.sin(this.angle)*2, this.radius*0.15, 0, Math.PI*2);
+                ctx.arc(screenX + Math.cos(this.angle - Math.PI/3)*eyeOffset + Math.cos(this.angle)*2, screenY + Math.sin(this.angle - Math.PI/3)*eyeOffset + Math.sin(this.angle)*2, this.radius*0.15, 0, Math.PI*2);
                 ctx.fill();
 
-                // Nome
-                if (this.isPlayer || this.length > 20) {
+                if (this.isPlayer || this.length > 18) {
                     ctx.fillStyle = 'white';
-                    ctx.font = `bold ${Math.max(14, this.radius * 0.8)}px Arial`;
+                    ctx.font = `bold ${Math.max(10, this.radius*0.7)}px Arial`;
                     ctx.textAlign = 'center';
                     ctx.strokeStyle = 'black';
-                    ctx.lineWidth = 3;
-                    ctx.strokeText(this.name, screenX, screenY - this.radius - 10);
-                    ctx.fillText(this.name, screenX, screenY - this.radius - 10);
+                    ctx.lineWidth = 2;
+                    ctx.strokeText(this.name, screenX, screenY - this.radius - 8);
+                    ctx.fillText(this.name, screenX, screenY - this.radius - 8);
                 }
 
                 ctx.restore();
@@ -876,29 +714,26 @@
                     this.y = pos.y;
                 }
                 this.value = value;
-                this.radius = (4 + value * 2) * ZOOM_SCALE; // COMIDA MAIOR
+                this.radius = FOOD_RADIUS * (1 + value * 0.5);
                 this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
                 this.pulse = 0;
             }
 
-            update() {
-                this.pulse += 0.1;
-            }
+            update() { this.pulse += 0.1; }
 
             draw(ctx, cameraX, cameraY) {
-                const screenX = this.x - cameraX;
-                const screenY = this.y - cameraY;
-
-                if (screenX < -20 || screenX > VIEW_WIDTH + 20 || screenY < -20 || screenY > VIEW_HEIGHT + 20) return;
+                const sx = this.x - cameraX;
+                const sy = this.y - cameraY;
+                if (sx < -15 || sx > canvas.width + 15 || sy < -15 || sy > canvas.height + 15) return;
 
                 const scale = 1 + Math.sin(this.pulse) * 0.2;
                 
                 ctx.save();
-                ctx.shadowBlur = 15;
+                ctx.shadowBlur = 10;
                 ctx.shadowColor = this.color;
                 ctx.fillStyle = this.color;
                 ctx.beginPath();
-                ctx.arc(screenX, screenY, this.radius * scale, 0, Math.PI * 2);
+                ctx.arc(sx, sy, this.radius * scale, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             }
@@ -908,42 +743,36 @@
             constructor(x, y, color) {
                 this.x = x;
                 this.y = y;
-                this.vx = (Math.random() - 0.5) * 4;
-                this.vy = (Math.random() - 0.5) * 4;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = (Math.random() - 0.5) * 3;
                 this.life = 1;
                 this.color = color;
-                this.size = (Math.random() * 4 + 2) * ZOOM_SCALE;
+                this.size = (Math.random() * 3 + 1) * ZOOM_SCALE;
             }
 
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
-                this.life -= 0.02;
-                this.size *= 0.98;
+                this.life -= 0.025;
+                this.size *= 0.97;
             }
 
             draw(ctx, cameraX, cameraY) {
-                const screenX = this.x - cameraX;
-                const screenY = this.y - cameraY;
-                
+                const sx = this.x - cameraX;
+                const sy = this.y - cameraY;
                 ctx.save();
                 ctx.globalAlpha = this.life;
                 ctx.fillStyle = this.color;
                 ctx.beginPath();
-                ctx.arc(screenX, screenY, this.size, 0, Math.PI * 2);
+                ctx.arc(sx, sy, this.size, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             }
         }
 
-        function createFood(x, y, value) {
-            foods.push(new Food(x, y, value));
-        }
-
-        function createParticles(x, y, color, count = 5) {
-            for (let i = 0; i < count; i++) {
-                particles.push(new Particle(x, y, color));
-            }
+        function createFood(x, y, value) { foods.push(new Food(x, y, value)); }
+        function createParticles(x, y, color, count = 4) {
+            for (let i = 0; i < count; i++) particles.push(new Particle(x, y, color));
         }
 
         function initGame() {
@@ -953,35 +782,27 @@
                 gameLoopId = null;
             }
             
-            // Criar jogador no centro
             player = new Snake(CENTER_X, CENTER_Y, "Você", true, '#00ff88');
             
-            // Criar bots
             bots = [];
-            for (let i = 0; i < 12; i++) {
+            for (let i = 0; i < 10; i++) {
                 const pos = getRandomPositionInCircle();
-                const names = ['Cobra', 'Python', 'Naja', 'Víbora', 'Cascavel', 'Naja', 'Coral', 'Mamba', 'Boa', 'Cobra++'];
-                const name = names[Math.floor(Math.random() * names.length)] + ' ' + Math.floor(Math.random() * 99);
+                const names = ['Cobra', 'Python', 'Naja', 'Víbora', 'Cascavel', 'Mamba', 'Boa', 'Coral'];
+                const name = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 99);
                 bots.push(new Snake(pos.x, pos.y, name, false));
             }
 
-            // Criar comida
             foods = [];
-            for (let i = 0; i < 150; i++) {
-                createFood();
-            }
+            for (let i = 0; i < 100; i++) createFood();
 
             particles = [];
-            
             document.getElementById('boundaryWarning').classList.remove('show');
         }
 
         function startGame() {
             document.getElementById('menu').classList.add('hidden');
             document.getElementById('gameOver').style.display = 'none';
-            
             initGame();
-            
             gameRunning = true;
             gameLoop();
         }
@@ -997,17 +818,13 @@
             bots = [];
             particles = [];
             player = null;
-            
             boost = false;
             boostButton.classList.remove('active');
-            boostButton.textContent = 'BOOST';
             
             document.getElementById('gameOver').style.display = 'none';
             document.getElementById('menu').classList.remove('hidden');
             
-            setTimeout(() => {
-                startGame();
-            }, 100);
+            setTimeout(() => startGame(), 50);
         }
 
         function endGame(diedByBoundary = false) {
@@ -1022,174 +839,73 @@
             
             document.getElementById('finalSize').textContent = player.length;
             document.getElementById('finalRank').textContent = rank;
-            
-            const deathReason = document.getElementById('deathReason');
-            if (diedByBoundary) {
-                deathReason.textContent = '☠️ Você saiu do círculo!';
-            } else {
-                deathReason.textContent = '☠️ Você bateu em outra cobra!';
-            }
-            
+            document.getElementById('deathReason').textContent = diedByBoundary ? '☠️ Você saiu do círculo!' : '☠️ Bateu em outra cobra!';
             document.getElementById('gameOver').style.display = 'block';
         }
 
         function updateCamera() {
             if (!player) return;
-            
-            // Centralizar no jogador com ZOOM
-            const targetX = player.x - (VIEW_WIDTH / 2);
-            const targetY = player.y - (VIEW_HEIGHT / 2);
-            
+            const targetX = player.x - canvas.width / 2;
+            const targetY = player.y - canvas.height / 2;
             camera.x += (targetX - camera.x) * 0.1;
             camera.y += (targetY - camera.y) * 0.1;
         }
 
         function checkBoundaryWarning() {
             if (!player) return;
-            
-            const distToBoundary = getDistanceToBoundary(player.x, player.y);
+            const dist = getDistanceToBoundary(player.x, player.y);
             const warning = document.getElementById('boundaryWarning');
             
-            if (distToBoundary < 250) {
+            if (dist < 200) {
                 warning.classList.add('show');
-                const opacity = 1 - (distToBoundary / 250);
-                warning.style.opacity = Math.max(0.3, opacity);
+                warning.style.opacity = Math.max(0.3, 1 - (dist / 200));
             } else {
                 warning.classList.remove('show');
             }
         }
 
         function drawGrid() {
-            // Fundo escuro
             ctx.fillStyle = '#0a0a0a';
-            ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Grade sutil
-            const gridSize = 60 * ZOOM_SCALE;
+            const gridSize = 40 * ZOOM_SCALE;
             const offsetX = -camera.x % gridSize;
             const offsetY = -camera.y % gridSize;
 
-            ctx.strokeStyle = 'rgba(233, 69, 96, 0.08)';
+            ctx.strokeStyle = 'rgba(233, 69, 96, 0.06)';
             ctx.lineWidth = 1;
 
-            for (let x = offsetX; x < VIEW_WIDTH; x += gridSize) {
+            for (let x = offsetX; x < canvas.width; x += gridSize) {
                 ctx.beginPath();
                 ctx.moveTo(x, 0);
-                ctx.lineTo(x, VIEW_HEIGHT);
+                ctx.lineTo(x, canvas.height);
                 ctx.stroke();
             }
-
-            for (let y = offsetY; y < VIEW_HEIGHT; y += gridSize) {
+            for (let y = offsetY; y < canvas.height; y += gridSize) {
                 ctx.beginPath();
                 ctx.moveTo(0, y);
-                ctx.lineTo(VIEW_WIDTH, y);
+                ctx.lineTo(canvas.width, y);
                 ctx.stroke();
             }
 
-            // Desenhar CÍRCULO do limite do mundo
+            // Círculo do limite
             ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 10;
-            ctx.shadowBlur = 30;
+            ctx.lineWidth = 6;
+            ctx.shadowBlur = 20;
             ctx.shadowColor = '#ff0000';
-            
             ctx.beginPath();
             ctx.arc(CENTER_X - camera.x, CENTER_Y - camera.y, WORLD_RADIUS, 0, Math.PI * 2);
             ctx.stroke();
-            
             ctx.shadowBlur = 0;
 
-            // Área fora do círculo (morte) - escurecer
-            ctx.fillStyle = 'rgba(255, 0, 0, 0.15)';
-            ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-            
-            // Recortar círculo interno (área segura)
+            // Área de perigo
+            ctx.fillStyle = 'rgba(255, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.globalCompositeOperation = 'destination-out';
             ctx.beginPath();
-            ctx.arc(CENTER_X - camera.x, CENTER_Y - camera.y, WORLD_RADIUS - 5, 0, Math.PI * 2);
+            ctx.arc(CENTER_X - camera.x, CENTER_Y - camera.y, WORLD_RADIUS - 3, 0, Math.PI * 2);
             ctx.fill();
             ctx.globalCompositeOperation = 'source-over';
-        }
-
-        function drawMinimap() {
-            const size = 100;
-            const center = size / 2;
-            const radius = 45;
-            
-            // Limpar
-            miniCtx.fillStyle = 'rgba(0,0,0,0.9)';
-            miniCtx.fillRect(0, 0, size, size);
-            
-            // Círculo do mundo
-            miniCtx.strokeStyle = '#ff0000';
-            miniCtx.lineWidth = 3;
-            miniCtx.beginPath();
-            miniCtx.arc(center, center, radius, 0, Math.PI * 2);
-            miniCtx.stroke();
-            
-            // Área segura
-            miniCtx.fillStyle = 'rgba(0, 255, 0, 0.2)';
-            miniCtx.beginPath();
-            miniCtx.arc(center, center, radius - 3, 0, Math.PI * 2);
-            miniCtx.fill();
-            
-            const scale = radius / WORLD_RADIUS;
-            
-            // Comida (pontos)
-            miniCtx.fillStyle = '#ffff00';
-            foods.forEach(food => {
-                const dx = food.x - CENTER_X;
-                const dy = food.y - CENTER_Y;
-                if (Math.sqrt(dx*dx + dy*dy) <= WORLD_RADIUS) {
-                    miniCtx.fillRect(center + dx * scale, center + dy * scale, 2, 2);
-                }
-            });
-            
-            // Bots
-            bots.forEach(bot => {
-                if (!bot.dead) {
-                    const dx = bot.x - CENTER_X;
-                    const dy = bot.y - CENTER_Y;
-                    miniCtx.fillStyle = bot.color;
-                    miniCtx.fillRect(center + dx * scale - 2, center + dy * scale - 2, 4, 4);
-                }
-            });
-            
-            // Jogador (seta indicando direção)
-            if (player && !player.dead) {
-                const dx = player.x - CENTER_X;
-                const dy = player.y - CENTER_Y;
-                const px = center + dx * scale;
-                const py = center + dy * scale;
-                
-                miniCtx.fillStyle = '#00ff00';
-                miniCtx.beginPath();
-                miniCtx.arc(px, py, 5, 0, Math.PI * 2);
-                miniCtx.fill();
-                
-                // Direção
-                miniCtx.strokeStyle = '#00ff00';
-                miniCtx.lineWidth = 2;
-                miniCtx.beginPath();
-                miniCtx.moveTo(px, py);
-                miniCtx.lineTo(px + Math.cos(player.angle) * 10, py + Math.sin(player.angle) * 10);
-                miniCtx.stroke();
-            }
-        }
-
-        function updateLeaderboard() {
-            const allSnakes = [player, ...bots].filter(s => s && !s.dead).sort((a, b) => b.length - a.length);
-            const list = document.getElementById('rankingList');
-            list.innerHTML = '';
-            
-            allSnakes.slice(0, 5).forEach((snake, i) => {
-                const div = document.createElement('div');
-                div.className = 'player-score';
-                div.innerHTML = `
-                    <span style="color: ${snake.color}">${i+1}. ${snake.name}</span>
-                    <span>${snake.length}</span>
-                `;
-                list.appendChild(div);
-            });
         }
 
         function gameLoop() {
@@ -1199,66 +915,51 @@
             checkBoundaryWarning();
             drawGrid();
 
-            // Atualizar e desenhar comida
             foods.forEach(food => {
                 food.update();
                 food.draw(ctx, camera.x, camera.y);
             });
 
-            if (foods.length < 120) {
-                createFood();
-            }
+            if (foods.length < 80) createFood();
 
-            // Partículas
             particles = particles.filter(p => {
                 p.update();
                 p.draw(ctx, camera.x, camera.y);
                 return p.life > 0;
             });
 
-            // Cobras
             const allSnakes = [player, ...bots].filter(s => s).sort((a, b) => a.length - b.length);
-            
             allSnakes.forEach(snake => {
                 snake.update();
                 snake.draw(ctx, camera.x, camera.y);
             });
 
-            // Respawn bots
             bots = bots.filter(bot => !bot.dead);
-            if (bots.length < 8) {
+            if (bots.length < 6) {
                 const pos = getRandomPositionInCircle();
-                const names = ['Cobra', 'Serpente', 'Python', 'Víbora', 'Cascavel', 'Naja'];
-                const name = names[Math.floor(Math.random() * names.length)] + ' ' + Math.floor(Math.random() * 99);
+                const names = ['Cobra', 'Python', 'Naja', 'Víbora', 'Cascavel', 'Naja'];
+                const name = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 99);
                 bots.push(new Snake(pos.x, pos.y, name, false));
             }
 
-            // UI
             if (player) {
                 document.getElementById('score').textContent = player.length;
                 document.getElementById('pos').textContent = `${Math.floor(player.x - CENTER_X)},${Math.floor(player.y - CENTER_Y)}`;
             }
 
-            updateLeaderboard();
-            drawMinimap();
-
             gameLoopId = requestAnimationFrame(gameLoop);
         }
 
-        // Event Listeners
+        // Inputs
         canvas.addEventListener('mousemove', (e) => {
             const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            mouseX = (e.clientX - rect.left) * scaleX;
-            mouseY = (e.clientY - rect.top) * scaleY;
+            mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
         });
 
         document.addEventListener('keydown', (e) => {
             keys[e.key] = true;
-            
             if (!player || player.dead) return;
-            
             switch(e.key) {
                 case 'ArrowUp': case 'w': case 'W': player.angle = -Math.PI/2; break;
                 case 'ArrowDown': case 's': case 'S': player.angle = Math.PI/2; break;
@@ -1267,15 +968,25 @@
             }
         });
 
-        document.addEventListener('keyup', (e) => {
-            keys[e.key] = false;
-        });
+        document.addEventListener('keyup', (e) => keys[e.key] = false);
+        window.addEventListener('keydown', (e) => { if (e.key === ' ' && e.target === document.body) e.preventDefault(); });
 
-        window.addEventListener('keydown', (e) => {
-            if (e.key === ' ' && e.target === document.body) {
-                e.preventDefault();
+        // Loop de movimento
+        setInterval(() => {
+            if (!gameRunning || !player || player.dead) return;
+            
+            let angle;
+            if (isMobile && joystickActive) {
+                angle = Math.atan2(joystickVector.y, joystickVector.x);
+            } else {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                angle = Math.atan2(mouseY - centerY, mouseX - centerX);
             }
-        });
+            
+            // Enviar movimento (simulado - aqui você conectaria ao servidor)
+            // socket.emit('move', { angle, boost });
+        }, 1000/60);
     </script>
 </body>
 </html>
